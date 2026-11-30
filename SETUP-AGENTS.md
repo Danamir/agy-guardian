@@ -180,6 +180,7 @@ When the user asks to clean up `settings.json` permissions:
    - Verbatim arguments, commit messages, issue titles/descriptions, specific file paths, or one-off flags (e.g., `command(glab issue create --title "..." --description "...")`).
    - Chained/piped verbatim commands (`;`, `&&`, `|`) that only match one historical invocation.
    - Duplicate/redundant rules (e.g., `ls` already covered by a broader `(Get-ChildItem|gci|dir|ls)` regex, or `read_url(example.com)` already covered by `read_url(*)`).
+   - Non-matching partial MCP globs (e.g., `mcp(Server/prefix_*)`): Antigravity `mcp(...)` rules only support exact tool names (`mcp(Server/tool_name)`), whole-server wildcards (`mcp(Server/*)`), or `mcp(*)`.
    - Overly-broad legacy pre-guardian regexes (e.g., `git .*`, `curl .*`, `iwr .*`, `node .*`, `Get-Content .*`, `Start-Process .*`) that override `agy-guardian`'s `"ask"` decisions on destructive, network, or outside-workspace commands.
 4. **Group by tool/command family & propose tiered wildcard options (increasing liberty):**
    For each noisy group, present a concise list of choices from strictest to broadest so the user can pick their comfort level, and **mark the best-fit option with `(recommended)`** when applicable:
@@ -187,7 +188,7 @@ When the user asks to clean up `settings.json` permissions:
    - **Level 2 — Narrow subcommand wildcard:** Replace verbose one-offs with a single scoped subcommand prefix (e.g., `glab issue create *`, `glab label list *`, `docker compose logs *`).
    - **Level 3 — Sub-area wildcard:** Group closely related actions under one subcommand family (e.g., `glab issue *`, `git commit *`). Note any mutating subcommands included (e.g., `glab issue close`).
    - **Level 4 — Broad tool wildcard (High Liberty):** e.g., `glab *` or `docker *`. **Explicitly warn** about destructive subcommands that would be covered (e.g., `delete`, `rm`, `prune`, `push --force`) and remind the user that only Layer 1 hard-deny will still block catastrophic patterns.
-5. **Apply only approved changes:** Never modify `settings.json` without the user's explicit selection per group, and create a timestamped backup (`settings.json.bak`) before writing (or provide the exact cleaned JSON snippet if the user prefers to apply it manually).
+5. **Apply only approved changes:** Never modify `settings.json` without the user's explicit selection per group, and create a timestamped backup (`settings.json.bak`) before writing (or provide the exact cleaned JSON snippet if the user prefers to apply it manually). Remind the user to restart the conversation so `settings.json` edits take effect.
 
 ---
 

@@ -145,6 +145,137 @@ class TestManagePermissionsScript(unittest.TestCase):
                 [],
             )
 
+    def test_mcp_rule_validation_warns_in_show_and_blocks_partial_globs_in_replace(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            settings_path = Path(tmp) / "settings.json"
+            initial = {
+                "permissions": {
+                    "allow": [
+                        "mcp(Memory/memory_*)",
+                        "mcp(GitLab-Server/*)",
+                        "mcp(Memory/memory_list)",
+                        "mcp(*)",
+                    ]
+                }
+            }
+            settings_path.write_text(json.dumps(initial, indent=2), encoding="utf-8")
+
+            # show --json flags only the partial glob
+            rc, out, err = _run_main(
+                manage_permissions,
+                ["show", "--all", "--path", str(settings_path), "--json"],
+            )
+            self.assertEqual(rc, 0, err)
+            entries = json.loads(out)["entries"]
+            self.assertIn("warning", entries[0])
+            self.assertIn("mcp(Memory/*)", entries[0]["warning"])
+            for idx in (1, 2, 3):
+                self.assertNotIn("warning", entries[idx])
+
+            # text show prints [WARNING: ...]
+            rc, out, err = _run_main(
+                manage_permissions,
+                ["show", "--all", "--path", str(settings_path)],
+            )
+            self.assertEqual(rc, 0, err)
+            self.assertIn("[WARNING:", out)
+
+            # replace rejects partial MCP tool glob and server-name wildcard
+            for bad_rule in ("mcp(Memory/memory_*)", "mcp(Mem*/*)", "mcp(Memory)"):
+                rc, _, err = _run_main(
+                    manage_permissions,
+                    [
+                        "replace",
+                        "--index",
+                        "0",
+                        "--expected",
+                        "mcp(Memory/memory_*)",
+                        "--value",
+                        bad_rule,
+                        "--path",
+                        str(settings_path),
+                        "--no-backup",
+                    ],
+                )
+                self.assertEqual(rc, 1)
+                self.assertIn("Error:", err)
+
+            # replace accepts valid whole-server wildcard
+            rc, out, err = _run_main(
+                manage_permissions,
+                [
+                    "replace",
+                    "--index",
+                    "0",
+                    "--expected",
+                    "mcp(Memory/memory_*)",
+                    "--value",
+                    "mcp(Memory/*)",
+                    "--path",
+                    str(settings_path),
+                    "--no-backup",
+                    "--json",
+                ],
+            )
+            self.assertEqual(rc, 0, err)
+            self.assertEqual(json.loads(out)["new"], "mcp(Memory/*)")
+
+    def test_show_surfaces_warnings_in_ask_and_deny_and_edits_ask_list(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            settings_path = Path(tmp) / "settings.json"
+            initial = {
+                "permissions": {
+                    "allow": ["mcp(GitLab-Server/*)"],
+                    "ask": ["mcp(GitLab-Server/delete_*)"],
+                    "deny": ["mcp(Memory/memory_*)"],
+                }
+            }
+            settings_path.write_text(json.dumps(initial, indent=2), encoding="utf-8")
+
+            # Default show (allow) still reports warnings in ask/deny
+            rc, out, err = _run_main(
+                manage_permissions,
+                ["show", "--all", "--path", str(settings_path), "--json"],
+            )
+            self.assertEqual(rc, 0, err)
+            payload = json.loads(out)
+            self.assertEqual(len(payload["other_warnings"]), 2)
+            self.assertEqual({w["list"] for w in payload["other_warnings"]}, {"ask", "deny"})
+
+            # Text show also surfaces other_warnings
+            rc, out, err = _run_main(
+                manage_permissions,
+                ["show", "--all", "--path", str(settings_path)],
+            )
+            self.assertEqual(rc, 0, err)
+            self.assertIn("Warnings in other permission lists:", out)
+            self.assertIn("[ask[0]]", out)
+            self.assertIn("[deny[0]]", out)
+
+            # Remove broken entry from ask list
+            rc, out, err = _run_main(
+                manage_permissions,
+                [
+                    "remove",
+                    "--list",
+                    "ask",
+                    "--index",
+                    "0",
+                    "--expected",
+                    "mcp(GitLab-Server/delete_*)",
+                    "--path",
+                    str(settings_path),
+                    "--no-backup",
+                    "--json",
+                ],
+            )
+            self.assertEqual(rc, 0, err)
+            self.assertEqual(json.loads(out)["list"], "ask")
+            self.assertEqual(
+                json.loads(settings_path.read_text(encoding="utf-8"))["permissions"]["ask"],
+                [],
+            )
+
 
 class TestManagePolicyScript(unittest.TestCase):
     def test_create_update_validate_and_remove_policy_fields(self) -> None:

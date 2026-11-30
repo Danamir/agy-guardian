@@ -14,6 +14,7 @@ Safely generalize Antigravity `settings.json` permissions and update per-project
 - **Always confirm before mutating.** Present concrete tiered options and apply only what the user explicitly selects.
 - **Always pass `--expected`** to `manage_permissions.py replace` and `remove` so the script refuses to edit if the entry at `--index` changed.
 - **Keep `agy-guardian` Layer 1 inviolable.** Never suggest overly broad legacy wildcards (e.g. `command(git *)`, `command(curl *)`, `command(python *)`) without warning that they bypass `agy-guardian` prompts for destructive/network commands.
+- **MCP permission syntax is strict.** Antigravity `mcp(...)` allow rules only match **exact tool names** (`mcp(Server/tool_name)`), **whole-server wildcards** (`mcp(Server/*)`), or global `mcp(*)`. Never suggest partial tool-name globs like `mcp(Server/prefix_*)` — they silently fail to match. Remind the user that `settings.json` changes require restarting the conversation to take effect.
 
 ---
 
@@ -58,6 +59,7 @@ When the user asks to review, audit, or clean up `settings.json` permissions:
 2. **Flag noisy or risky entries:**
    - Verbatim one-offs with specific paths, titles, commit messages, `$vars`, pipes, or `;`.
    - Duplicate/redundant rules.
+   - Non-matching partial MCP globs such as `mcp(Server/prefix_*)` (flagged by `manage_permissions.py show`; replace with exact `mcp(Server/tool)` or whole-server `mcp(Server/*)`).
    - Overly broad legacy regexes (`git .*`, `curl .*`, `iwr .*`, `Get-Content .*`, `Start-Process .*`) that override `agy-guardian`.
 3. **Group by tool family**, propose the same tiered options per group, and apply only approved `replace`/`remove` calls (apply from highest index to lowest so indices don't shift, or re-run `show` between batches).
 
