@@ -161,7 +161,7 @@ class TestGeminiDecisionBackend(unittest.TestCase):
                 "projectPolicy": {"notes": "Local pytest allowed."},
             }
         )
-        self.assertEqual(payload["model"], "gemini-decision-1")
+        self.assertEqual(payload["model"], "gemini-decision-2")
         parsed_input = json.loads(payload["input"])
         self.assertEqual(parsed_input["projectPolicy"], {"notes": "Local pytest allowed."})
         self.assertTrue(parsed_input["lastUserInput"].endswith("...[truncated]"))

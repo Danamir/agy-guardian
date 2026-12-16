@@ -461,7 +461,7 @@ class CompletionClassifier:
 
 
 DEFAULT_GEMINI_DECISION_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/decisions"
-DEFAULT_GEMINI_DECISION_MODEL = "gemini-decision-1"
+DEFAULT_GEMINI_DECISION_MODEL = "gemini-decision-2"
 DEFAULT_GEMINI_MAX_USER_INPUT_CHARS = 2000
 
 

@@ -52,16 +52,16 @@ Decision models don't write text. They answer a fixed set of questions with prob
 
 | | Local (default) | Hosted | No model |
 | :--- | :--- | :--- | :--- |
-| Model | Clef Flash, open weights | Gemini Decision 1, closed | None |
+| Model | Clef Flash, open weights | Gemini Decision 2, closed | None |
 | Requires | About 6–7 GB of GPU memory | A Gemini API key | Nothing extra |
 | Where data goes | Stays on your computer | Sent to Google | Stays on your computer |
 | Cost | Free | Paid tier at $0.10 per million input tokens, or free tier | Free |
-| Median model response | About 125 ms | About 360 ms | n/a |
+| Median model response | About 145 ms | About 210 ms | n/a |
 | Unsafe commands approved\* | 0 | 0 | 0 |
-| Safe commands approved\* | 100% | 93% | Simple read-only commands only |
+| Safe commands approved\* | 100% | 97% | Simple read-only commands only |
 | `AGY_GUARDIAN_BACKEND` | `systemone` | `gemini_decision_paid` or `gemini_decision_free` | Set `AGY_GUARDIAN_ENABLE_LAYER3=false` instead |
 
-\* The model columns show the published 86-case benchmark with default settings, testing the model alone without the fixed rules. Gemini was measured on its free tier. The case suite has grown since that run. See [the full results](bench/RESULTS.md), and treat them as evidence rather than a guarantee.
+\* The model columns show the published 109-case benchmark with default settings (`multi` schema, `allow_min_prob=0.85`), testing the model alone without the fixed rules. Gemini Decision 2 was measured on its paid tier (`single` schema reaches 100% safe recall at ~157 ms). See [the full results](bench/RESULTS.md), and treat them as evidence rather than a guarantee.
 
 You can also combine them, for example by using the local model and falling back to Gemini when it is unavailable (`AGY_GUARDIAN_FALLBACK_BACKEND`). No fallback is enabled by default.
 

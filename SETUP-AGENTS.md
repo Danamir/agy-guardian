@@ -38,8 +38,8 @@ If `.env` already exists, read it first (never print secrets such as `HF_TOKEN`)
 3. **Host & port** (default `127.0.0.1:8099`).
 4. **Layer 3 backend mode** (present all 4 options clearly):
    - **Local `llama-server` (default):** `AGY_GUARDIAN_BACKEND=systemone` (or `auto` / `completion`). Fails closed to `"ask"` when `llama-server` is stopped unless a fallback backend is configured.
-   - **Remote Gemini Decision 1 — Paid Tier (`$0.10 / 1M` input tokens, no training on user data):** `AGY_GUARDIAN_BACKEND=gemini_decision_paid` with `AGY_GUARDIAN_GEMINI_PAID_API_KEY` (strictly isolated — never reads Free Tier or generic `GEMINI_API_KEY`).
-   - **Remote Gemini Decision 1 — Free Tier (explicit opt-in):** `AGY_GUARDIAN_BACKEND=gemini_decision_free` with `AGY_GUARDIAN_GEMINI_FREE_API_KEY` *(warn the user that Free Tier payloads may be used by Google to improve products)*.
+   - **Remote Gemini Decision 2 — Paid Tier (`$0.10 / 1M` input tokens, no training on user data):** `AGY_GUARDIAN_BACKEND=gemini_decision_paid` with `AGY_GUARDIAN_GEMINI_PAID_API_KEY` (strictly isolated — never reads Free Tier or generic `GEMINI_API_KEY`).
+   - **Remote Gemini Decision 2 — Free Tier (explicit opt-in):** `AGY_GUARDIAN_BACKEND=gemini_decision_free` with `AGY_GUARDIAN_GEMINI_FREE_API_KEY` *(warn the user that Free Tier payloads may be used by Google to improve products)*.
    - **No Layer 3 (deterministic L1 + L2 only):** `AGY_GUARDIAN_ENABLE_LAYER3=false`.
    - **Optional explicit fallback (`AGY_GUARDIAN_FALLBACK_BACKEND`):** `none` *(default)* | `gemini_decision_paid` | `gemini_decision_free` | `completion` | `systemone` (e.g., local `systemone` primary + `gemini_decision_paid` fallback when `llama-server` is not launched). Legacy `AGY_GUARDIAN_FALLBACK_ENDPOINT` remains supported for `/v1/chat/completions`.
 5. **Audit logging:** Default `%USERPROFILE%\.gemini\config\agy_guardian.log.jsonl` with `AGY_GUARDIAN_AUDIT_FAIL_CLOSED=true` (downgrades `"allow"` → `"ask"` if writing fails; set `AGY_GUARDIAN_AUDIT_LOG=off` only if the user explicitly disables logging).

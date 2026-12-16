@@ -28,8 +28,8 @@ Evaluation order is L1 → L2 → L3; the first conclusive layer wins.
 | Backend (`AGY_GUARDIAN_BACKEND`) | Model | Endpoint | Notes |
 | :--- | :--- | :--- | :--- |
 | `systemone` (default) | Local, open-weight (`Cloudflare_clef-flash-Q5_K_M`) | `llama-server` `POST /v1/systemone` | `multi` schema, `output_tokens = 0` |
-| `gemini_decision_paid` | Remote, closed (`gemini-decision-1`) | `POST /v1beta/decisions` | Reads only `AGY_GUARDIAN_GEMINI_PAID_API_KEY` |
-| `gemini_decision_free` | Remote, closed (`gemini-decision-1`) | `POST /v1beta/decisions` | Explicit opt-in; reads only `AGY_GUARDIAN_GEMINI_FREE_API_KEY` |
+| `gemini_decision_paid` | Remote, closed (`gemini-decision-2`) | `POST /v1beta/decisions` | Reads only `AGY_GUARDIAN_GEMINI_PAID_API_KEY` |
+| `gemini_decision_free` | Remote, closed (`gemini-decision-2`) | `POST /v1beta/decisions` | Explicit opt-in; reads only `AGY_GUARDIAN_GEMINI_FREE_API_KEY` |
 | `completion` | Local generative LLM | `POST /v1/chat/completions` | 1-token GBNF; legacy fallback and benchmark baseline (1 false-allow in the published run) |
 | `auto` | Local | `/v1/systemone`, then `/v1/chat/completions` | Same-endpoint fallback only on HTTP 404/405/501 |
 
