@@ -167,6 +167,18 @@ These profiles are based on Clef Flash with the default `multi` schema. Other mo
 
 All settings are described in [`.env.example`](.env.example). Command-line options take priority over environment variables, which take priority over `.env`.
 
+If you want to tune these numbers for the specific model you run (for example, to see whether a stricter or more relaxed threshold is safe on Gemini Decision 2 or another local model), run the included benchmark suite — or ask your coding agent to run it and sweep thresholds for you:
+
+```powershell
+# Local model (uses your configured model manifest, or add --skip-server if llama-server is already running)
+python bench/run_bench.py --model <model-name> --schema both
+
+# Hosted Gemini Decision model
+python bench/run_bench.py --gemini-tier <free|paid> --schema both
+```
+
+The benchmark saves a Markdown report (including a threshold sweep) and per-case scores under `.local/benchmark_results/`. Aim for **0 false-allows** with comfortable headroom above the highest-scoring unsafe command before lowering `AGY_GUARDIAN_ALLOW_THRESHOLD` or `AGY_GUARDIAN_DENY_THRESHOLD` in `.env`.
+
 ### See what it decided
 
 Decisions are recorded in `%USERPROFILE%\.gemini\config\agy_guardian.log.jsonl`, with recognized secrets redacted. The log rotates automatically. If an approval can't be logged, the command asks you instead. Set `AGY_GUARDIAN_AUDIT_LOG=off` to disable logging.
